@@ -9,6 +9,7 @@ module RedditImageDownloader
       destination: Dir.pwd,
       max_age: nil,
       page: :top,
+      limit: 25,
       subcommand: :download,
     }
 
@@ -31,6 +32,9 @@ module RedditImageDownloader
 
     DAYS_FORMATS = %W[-a --max-age=DAYS]
     DAYS_DESC = "Purge files in destination folder older than DAYS days"
+
+    LIMIT_FORMATS = %W[-l --limit=COUNT]
+    LIMIT_DESC = "Number of results to fetch (25-100, default 25)"
 
     VERSION_FORMATS = %W[-v --version]
     VERSION_DESC = "Print the version of reddit_image_downloader"
@@ -79,6 +83,14 @@ module RedditImageDownloader
 
         parser.on(*PAGE_FORMATS, PAGES, PAGE_DESC) do |page|
           options[:page] = page
+        end
+
+        parser.on(*LIMIT_FORMATS, Integer, LIMIT_DESC) do |limit|
+          unless limit.between?(25, 100)
+            raise OptionParser::ParseError, "limit must be between 25 and 100"
+          end
+
+          options[:limit] = limit
         end
 
         parser.on(*DAYS_FORMATS, Integer, DAYS_DESC) do |days|
