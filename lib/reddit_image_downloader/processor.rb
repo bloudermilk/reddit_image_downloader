@@ -42,7 +42,7 @@ module RedditImageDownloader
 
     def listings
       options[:subreddits].map do |subreddit|
-        client.get_listing(subreddit: subreddit, page: options[:page]).parsed_response["data"]["children"]
+        client.get_listing(subreddit: subreddit, page: options[:page], limit: options[:limit]).parsed_response["data"]["children"]
       end.flatten.map do |listing|
         listing["data"]
       end
